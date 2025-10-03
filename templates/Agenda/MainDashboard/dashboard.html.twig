@@ -1,0 +1,112 @@
+{% extends 'base.html.twig' %}
+
+{% block title_name %}Welcome - My Agenda{% endblock %}
+
+{% block content %}
+
+<div class="content-overlay">
+
+    <nav class="navbar navbar-inverse">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <a class="navbar-brand" href="#">My Agenda</a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="nav navbar-nav navbar-right">
+                    <li>
+                        <a href="#" data-toggle="modal" data-target="#addContactModal">
+                            <i class="fas fa-plus"></i> Add Contact
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ path('app_logout') }}">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="modal fade" id="addContactModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">Add New Contact</h4>
+                </div>
+                <div class="modal-body">
+                    {{ render(controller('App\\Controller\\Agenda\\CListController::new')) }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="welcome-container">
+        <div class="welcome-header">
+            <h1 class="text-center mb-4">Welcome, {{ app.user.name }}!</h1>
+            <p class="welcome-subtitle text-center">
+                Contact List
+            </p>
+        </div>
+
+        <div class="row">
+        {% if contacts is defined and contacts|length > 0 %}
+            {% for c in contacts %}
+                <div class="col-md-4" style="margin-bottom:15px;">
+                    <div class="card" style="padding:15px; border-radius:6px; box-shadow:0 1px 6px rgba(0,0,0,0.06);">
+                        <h4 style="margin-top:0;">{{ c.name }} {{ c.lastname }}</h4>
+                        <p style="margin-bottom:0;"><a href="mailto:{{ c.mail }}">{{ c.mail }}</a></p>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-md-12">
+                <p>No contacts yet. Click "Add Contact" to create one.</p>
+            </div>
+        {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+{% endblock %}
+
+{% block javascripts %}
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Handle form submission
+            $(document).on('submit', '#contact-form', function(e) {
+                e.preventDefault();
+                
+                $.ajax({
+                    url: '{{ path('app_contact_new') }}',
+                    method: 'POST',
+                    data: $(this).serialize(),
+                    success: function(response) {
+                        if (response.success) {
+                            alert(response.message);
+                            $('#addContactModal').modal('hide');
+                            location.reload();
+                        }
+                    },
+                    error: function(xhr) {
+                        var message = xhr.responseJSON ? xhr.responseJSON.message : 'An error occurred';
+                        alert('Error: ' + message);
+                    }
+                });
+            });
+
+            // Reset form on modal close
+            $('#addContactModal').on('hidden.bs.modal', function() {
+                $('#contact-form')[0].reset();
+            });
+        });
+    </script>
+{% endblock %}

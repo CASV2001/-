@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title_name %}
+    Log In - My Agenda
+{% endblock %}
+
+{% block content %}
+<div class="video-background">
+    <video autoplay muted loop id="myVideo">
+        <source src="{{ asset('videos/background.mp4') }}" type="video/mp4">
+    </video>
+</div>
+
+<div class="content-overlay">
+    <div class="LoginInContainer">
+        <div class="Intro">
+            <h3 style="text-align: center;">Welcome to My Agenda</h3>
+            <div class='logo-container'>
+                <img src="{{ asset('images/agenda.png') }}" alt="My Agenda Logo" height="150">
+            </div>
+            <p>Your personal scheduling assistant. Manage your tasks, appointments, and events all in one place.</p>
+            <p>Get started by logging in or signing up for a new account!</p>
+        </div>
+
+        <div class="auth-container">
+            {% if error %}
+                <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+            {% endif %}
+
+            <h2 class="text-center mb-4">Log In</h2>
+            <form method="post" action="{{ path('index') }}">
+                <div class="mb-3">
+                    <label for="inputEmail" class="form-label">Email</label>
+                    <input type="email" value="{{ last_username }}" name="_username" id="inputEmail" class="form-control" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label for="inputPassword" class="form-label">Password</label>
+                    <input type="password" name="_password" id="inputPassword" class="form-control" required>
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <button class="btn btn-primary w-100" type="submit">Log In</button>
+            </form>
+            <div class="SU-link text-center mt-3">
+                <a href="{{ path('app_SignUp') }}">Don't have an account? Sign Up</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/agenda.css') }}">
+{% endblock %}

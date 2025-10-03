@@ -1,0 +1,13 @@
+index:
+    path: /
+    controller: App\Controller\Agenda\SecurityController::login
+    methods: [GET, POST]
+
+app_logout:
+    path: /logout
+    methods: [GET]
+
+app_dashboard:
+    path: /dashboard
+    controller: App\Controller\Agenda\SecurityController::dashboard
+    methods: [GET]

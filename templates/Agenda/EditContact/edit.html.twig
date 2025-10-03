@@ -1,0 +1,90 @@
+{{ form_start(form, {'attr': {'id': 'edit-contact-form'}}) }}
+    <div class="row">
+        <div class="col-md-6">
+            {{ form_row(form.name) }}
+        </div>
+        <div class="col-md-6">
+            {{ form_row(form.lastname) }}
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            {{ form_row(form.mail) }}
+        </div>
+    </div>
+
+    <h5>Numeros</h5>
+    <div id="phones-wrapper" data-prototype="{{ form_widget(form.phones.vars.prototype)|e('html_attr') }}">
+        {% for phone in form.phones %}
+            <div class="phone-item" style="margin-bottom:10px;">
+                {{ form_row(phone.number) }}
+                {{ form_row(phone.type) }}
+                <button type="button" class="btn btn-danger btn-sm remove-phone">x</button>
+            </div>
+        {% endfor %}
+    </div>
+
+    <button type="button" id="add-phone" class="btn btn-default">Add phone</button>
+
+    <div class="form-group text-right" style="margin-top:15px;">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-danger" id="delete-contact">Delete</button>
+        <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+    </div>
+{{ form_end(form) }}
+
+<script>
+    (function($){
+        $(document).on('click', '.remove-phone', function(e){
+            $(this).closest('.phone-item').remove();
+        });
+
+        var wrapper = $('#phones-wrapper');
+        var index = wrapper.find('.phone-item').length;
+        $('#add-phone').on('click', function(){
+            var prototype = wrapper.data('prototype');
+            var newForm = prototype.replace(/__name__/g, index);
+            index++;
+            var $item = $('<div class="phone-item" style="margin-bottom:10px;"></div>').append(newForm);
+            $item.append('<button type="button" class="btn btn-danger btn-sm remove-phone">x</button>');
+            wrapper.append($item);
+        });
+
+        // submit via AJAX if inside modal
+        $(document).on('submit', '#edit-contact-form', function(e){
+            e.preventDefault();
+            var $form = $(this);
+            $.ajax({
+                url: $form.attr('action'),
+                method: 'POST',
+                data: $form.serialize(),
+                success: function(res){
+                    if (res.success) {
+                        $('#editContactModal').modal('hide');
+                        location.reload();
+                    } else {
+                        // fallback: reload to show server-side errors
+                        location.reload();
+                    }
+                },
+                error: function(){
+                    alert('Error saving contact');
+                }
+            });
+        });
+
+        // delete handler (CSRF token exists in form)
+        $('#delete-contact').on('click', function(){
+            if (!confirm('Delete this contact?')) return;
+            var id = {{ clist.id }};
+            var tokenField = $('input[name="_token"]');
+            var token = tokenField.length ? tokenField.val() : '';
+            $.post('{{ path('app_contact_delete', {'id': clist.id}) }}', { _token: token }, function(res){
+                if (res.success) {
+                    $('#editContactModal').modal('hide');
+                    location.reload();
+                }
+            });
+        });
+    })(jQuery);
+</script>

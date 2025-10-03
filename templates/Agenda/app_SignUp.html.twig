@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title_name %}Sign Up - My Agenda{% endblock %}
+
+{% block content %}
+<div class="video-background">
+    <video autoplay muted loop id="myVideo">
+        <source src="{{ asset('videos/background.mp4') }}" type="video/mp4">
+    </video>
+</div>
+
+<div class="content-overlay">
+    <div class="auth-container">
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        {% for message in app.flashes('error') %}
+            <div class="alert alert-danger">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <div class='logo-container'>
+            <a href="https://www.harman.com/" target="_blank">
+                <img src="{{ asset('images/logo.png') }}" alt="My Agenda Logo" height="150">
+            </a>
+        </div>
+        <h2 class="text-center mb-4">Sign Up</h2>
+        
+        {{ form_start(form, {'attr': {'class': 'needs-validation'}}) }}
+            {{ form_row(form.mail) }}
+            {{ form_row(form.name) }}
+            {{ form_row(form.lastname) }}
+            {{ form_row(form.password) }}
+            <button type="submit" class="btn btn-primary w-100">Sign Up</button>
+        {{ form_end(form) }}
+
+        <div class="mt-3 text-center">
+            <a href="{{ path('index') }}">Already have an account? Log In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/agenda.css') }}">
+{% endblock %}
